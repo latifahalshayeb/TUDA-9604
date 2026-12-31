@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حكاية عمري — من قلبي لقلبك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f1ec;
+      --card: #fffdfb;
+      --ink: #2b231e;
+      --muted: #6f6259;
+      --accent: #8f242c;
+      --accent-soft: #ead4d6;
+      --border: #e5dbd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Amiri", "Times New Roman", Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.95;
+      font-size: 1.08rem;
+    }
+    button, input {
+      font-family: "Amiri", "Times New Roman", Georgia, serif;
+    }
+    .num-serif {
+      font-family: "Times New Roman", Georgia, serif;
+      letter-spacing: 1.5px;
+    }
+    .lock-screen {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .lock-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(43, 35, 30, 0.08);
+    }
+    .lock-box h1 { margin: 0 0 8px; font-size: 1.65rem; }
+    .lock-box p { margin: 0 0 18px; color: var(--muted); font-size: 1.08rem; }
+    .lock-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 1.2rem;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); }
+    .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .error-msg { color: var(--accent); font-size: 1rem; min-height: 24px; margin-top: 8px; }
+
+    .app {
+      display: none;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+    .topbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 18px;
+      margin-top: 14px;
+      box-shadow: 0 8px 24px rgba(43, 35, 30, 0.05);
+    }
+    .step { color: var(--muted); font-size: 0.98rem; margin: 0 0 8px; }
+    .date { color: var(--muted); font-size: 1.05rem; margin-top: 12px; }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .dot.active { width: 26px; background: var(--accent); }
+
+    .vault-section { display: none; margin-top: 22px; }
+    .vault-section.show { display: block; animation: fadeUp 0.35s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .vault-head { text-align: center; margin-bottom: 12px; }
+    .vault-head h3 { margin: 0 0 4px; font-size: 1.35rem; }
+    .vault-head p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+    .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .door-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .door-btn:active { transform: scale(0.98); }
+    .door-btn.opened { border-color: var(--accent-soft); background: #fcf7f7; }
+    .door-tag { font-size: 0.85rem; color: var(--accent); font-weight: 700; }
+    .door-title { font-size: 1.12rem; font-weight: 700; color: var(--ink); }
+    .door-hint { font-size: 0.9rem; color: var(--muted); }
+
+    dialog {
+      width: min(92vw, 440px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      background: var(--card);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    dialog img,
+    dialog video {
+      width: 100%;
+      border-radius: 14px;
+      background: #12100f;
+      max-height: 60dvh;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <h1>حكاية عمري</h1>
+      <p>رقم سري واحد يفتح كل شيء</p>
+      <input id="passInput" type="password" inputmode="numeric" placeholder="•••••••" autocomplete="off" />
+      <button id="unlockBtn" class="btn btn-primary" type="button">فتح الهدية</button>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+  </section>
+
+  <main id="app" class="app">
+    <header class="topbar">
+      <button id="lockBtn" class="btn btn-outline" type="button">قفل</button>
+      <div class="topbar-actions">
+        <button id="vaultJumpBtn" class="btn btn-outline" type="button" style="display:none;">المحطات</button>
+        <button id="momentBtn" class="btn btn-soft" type="button">● لا تفتح هذا</button>
+      </div>
+      <span id="counterBadge" class="step num-serif" style="margin:0;">4/1</span>
+    </header>
+
+    <section id="storyContainer"></section>
+
+    <div class="nav-row">
+      <button id="prevBtn" class="btn btn-outline" type="button">→ السابق</button>
+      <div id="dots" class="dots"></div>
+      <button id="nextBtn" class="btn btn-primary" style="width:auto;" type="button">التالي ←</button>
+    </div>
+
+    <section id="vaultSection" class="vault-section" aria-label="صندوق محطاتنا">
+      <div class="vault-head">
+        <h3>صندوق محطاتنا</h3>
+        <p>كل باب يفتح ذكرى.. اضغط لتشوف وش خبيت لك</p>
+      </div>
+      <div class="vault-grid">
+        <button class="door-btn" type="button" data-door="0">
+          <span class="door-tag">الباب الأول • فيديو</span>
+          <span class="door-title">أول نظرة</span>
+          <span class="door-hint">اضغط لفتح البداية</span>
+        </button>
+        <button class="door-btn" type="button" data-door="1">
+          <span class="door-tag">الباب الثاني • صورة</span>
+          <span class="door-title">خبر يهز القلب</span>
+          <span class="door-hint">اضغط لتشوف المفاجأة</span>
+        </button>
+        <button class="door-btn" type="button" data-door="2">
+          <span class="door-tag">الباب الثالث • صورة</span>
+          <span class="door-title">نور عيوننا</span>
+          <span class="door-hint">اضغط لفتح اللحظة</span>
+        </button>
+        <button class="door-btn" type="button" data-door="3">
+          <span class="door-tag">الباب الرابع • صورة</span>
+          <span class="door-title">السر اللي يكبر معنا</span>
+          <span class="door-hint">اضغط لتقرأ الفصل الجديد</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="doorDialog">
+    <div class="modal-head">
+      <strong id="doorTitle"></strong>
+      <button id="closeDoorBtn" class="btn btn-outline" type="button">إغلاق</button>
+    </div>
+    <div id="doorMedia"></div>
+    <p id="doorCaption" style="margin:10px 0 0;color:var(--muted);"></p>
+  </dialog>
+
+  <dialog id="momentDialog">
+    <div class="modal-head">
+      <strong>من قلبي لقلبك</strong>
+      <button id="closeMomentBtn" class="btn btn-outline" type="button">إغلاق</button>
+    </div>
+    <video id="momentVideo" src="moment.MP4" controls playsinline preload="metadata"></video>
+    <p style="margin-top:8px;">القدر جابك وأنا ممنون للأقدار جداً</p>
+  </dialog>
+
+  <script>
+    const PASSWORDS = new Set(["2732022", "٢٧٣٢٠٢٢"]);
+    const DOORS = [
+      {
+        type: "video",
+        src: "first-meet.Mp4",
+        title: "1. أول ما تعرفنا",
+        caption: "الصدفة اللي غيّرت ترتيب أيامي وصارت أحلى بداية."
+      },
+      {
+        type: "image",
+        src: "01.jpg",
+        title: "2. فرحتنا بأحمد",
+        caption: "اللحظة اللي درينا فيها إن بيتنا بيكبر."
+      },
+      {
+        type: "image",
+        src: "02.JPG",
+        title: "3. أول ما انولد أحمد",
+        caption: "قطعة مني ومنك نورت حياتنا."
+      },
+      {
+        type: "image",
+        src: "03.JPG",
+        title: "4. فصل جديد ينتظرنا",
+        caption: "روح صغيرة ثانية تكمل حكايتنا."
+      }
+    ];
+
+    const CARDS = [
+      `
+        <p class="step num-serif">4/1</p>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0 24px;" />
+        <h2 style="text-align:center;font-size:1.95rem;margin:28px 0 10px;">إلى زوجي وحبيبي، حكاية عمري.. ❤️</h2>
+        <p class="date num-serif" style="text-align:center;letter-spacing:2px;">27.03.2022</p>
+        <hr style="border:0;border-top:1px solid var(--border);margin:24px 0 12px;" />
+      `,
+      `
+        <p class="step num-serif">4/2</p>
+        <h3 style="text-align:left;color:var(--accent);margin-top:0;font-size:1.35rem;"><span class="num-serif">27</span> مارس <span class="num-serif">2022</span>..</h3>
+        <hr style="border:0;border-top:1px solid var(--border);margin:8px 0 16px;" />
+        <p>وقتها ما كنت أدري وش مخبّي لنا الزمن، ولا جا في بالي إن بداية بسيطة بتوصلنا لكل هالامتنان اللي أنا فيه اليوم.</p>
+        <p>بدأنا اثنين جمعهم الحب، ومع الوقت صرنا بيت وسند وذاكرة أكبر من مجرد أيام تمر.</p>
+        <p>واليوم كل ما أطالع رحلتنا، ألقى أشياء تخنقني بعبرتها قبل فرحتها: أحمد اللي هو قطعة مني ومنك، ضحكته اللي قلبت موازين أيامي، واللي جاي بالطريق يكبر بين ضلوعي ويكمّل هالبيت من جديد.</p>
+      `,
+      `
+        <p class="step num-serif">4/3</p>
+        <h3 style="color:var(--accent);margin-top:0;font-size:1.35rem;">تدري وش أكثر شيء يوجع قلبي من كثر حبه؟</h3>
+        <hr style="border:0;border-top:1px solid var(--border);margin:8px 0 16px;" />
+        <p>إن اللي بديت معه الحكاية صار هو نفسه شريكي في أثقل وأجمل أدوار عمري؛ صرت أم لولدنا وأنت أبوه، وصار لنا عالم صغير يشبهنا حيل.</p>
+        <p>ما أقول الطريق كان مفروش ورد، ولا أقول دايم نفهم بعض من أول نظرة، بس الحب الحقيقي عندي هو إننا نرجع لبعض، ونستوعب بعض، ونتمسك باللي بنيناه مهما تعبنا.</p>
+        <p>يا زوجي، ما أبي نكون مجرد ذكرى حلوة تنذكر؛ أبي نكون العمر كله. أبي نشوف أحمد يكبر قدام عيوننا، ونستقبل الثاني، ونشوف أحلامنا تتحقق، ونشيّب وفي عيونا نفس اللهفة اللي بدأت فيها.</p>
+      `,
+      `
+        <p class="step num-serif">4/4</p>
+        <p>لو يرجع فيني الوقت لـ <span class="num-serif">27</span> مارس <span class="num-serif">2022</span>، ما أقدر أوعدك إن الدنيا بتخف، بس أقدر أقول لك إني بختار أعيشها معك بكل ما فيها.</p>
+        <p>أنت مو بس أول الحب، أنت الأمان اللي صارت به عائلة.</p>
+        <p>كل عام وأنت حبيبي، وكل عام وإحنا نكبر ببعض، وكل عام وقلبي يرجع يختارك.</p>
+        <p>مني، لك، ولبيتنا الصغير اللي صار أجمل شيء في عمري.</p>
+        <p style="text-align:center;font-size:1.55rem;margin:18px 0 4px;">أحبك. 🤍</p>
+        <p class="date num-serif" style="text-align:center;margin-top:0;">27.03.2022 – إلى الأبد.</p>
+      `
+    ];
+
+    let index = 0;
+    let vaultUnlocked = false;
+    const lockScreen = document.getElementById("lockScreen");
+    const app = document.getElementById("app");
+    const passInput = document.getElementById("passInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const storyContainer = document.getElementById("storyContainer");
+    const counterBadge = document.getElementById("counterBadge");
+    const dotsEl = document.getElementById("dots");
+    const vaultSection = document.getElementById("vaultSection");
+    const vaultJumpBtn = document.getElementById("vaultJumpBtn");
+    const doorDialog = document.getElementById("doorDialog");
+    const doorTitle = document.getElementById("doorTitle");
+    const doorMedia = document.getElementById("doorMedia");
+    const doorCaption = document.getElementById("doorCaption");
+    const momentDialog = document.getElementById("momentDialog");
+    const momentVideo = document.getElementById("momentVideo");
+
+    function updateVaultVisibility() {
+      const isLast = index === CARDS.length - 1;
+      if (isLast) vaultUnlocked = true;
+      vaultSection.classList.toggle("show", isLast || vaultUnlocked);
+      vaultJumpBtn.style.display = vaultUnlocked ? "inline-flex" : "none";
+    }
+
+    function renderCard() {
+      storyContainer.innerHTML = `<div class="card">${CARDS[index]}</div>`;
+      counterBadge.textContent = `4/${index + 1}`;
+      document.getElementById("prevBtn").disabled = index === 0;
+      document.getElementById("nextBtn").textContent = index === CARDS.length - 1 ? "صندوقنا ↓" : "التالي ←";
+      [...dotsEl.children].forEach((dot, i) => dot.classList.toggle("active", i === index));
+      updateVaultVisibility();
+    }
+
+    function buildDots() {
+      dotsEl.innerHTML = "";
+      CARDS.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot" + (i === index ? " active" : "");
+        b.setAttribute("aria-label", `البطاقة ${i + 1}`);
+        b.addEventListener("click", () => { index = i; renderCard(); });
+        dotsEl.appendChild(b);
+      });
+    }
+
+    function unlock() {
+      const val = passInput.value.trim();
+      if (PASSWORDS.has(val)) {
+        sessionStorage.setItem("gift_unlocked", "1");
+        errorMsg.textContent = "";
+        lockScreen.style.display = "none";
+        app.style.display = "block";
+        buildDots();
+        renderCard();
+      } else {
+        errorMsg.textContent = "الرقم السري غير صحيح.";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("gift_unlocked");
+      passInput.value = "";
+      vaultUnlocked = false;
+      vaultJumpBtn.style.display = "none";
+      app.style.display = "none";
+      lockScreen.style.display = "grid";
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (index > 0) { index--; renderCard(); }
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (index < CARDS.length - 1) {
+        index++;
+        renderCard();
+      } else {
+        vaultSection.classList.add("show");
+        vaultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    vaultJumpBtn.addEventListener("click", () => {
+      vaultSection.classList.add("show");
+      vaultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.querySelectorAll(".door-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.door);
+        const item = DOORS[i];
+        btn.classList.add("opened");
+        btn.querySelector(".door-hint").textContent = "تم فتحه 🤍";
+        doorTitle.textContent = item.title;
+        doorCaption.textContent = item.caption;
+        doorMedia.innerHTML = item.type === "video"
+          ? `<video src="${item.src}" controls playsinline autoplay preload="metadata"></video>`
+          : `<img src="${item.src}" alt="${item.title}" />`;
+        doorDialog.showModal();
+      });
+    });
+
+    document.getElementById("closeDoorBtn").addEventListener("click", () => {
+      const v = doorMedia.querySelector("video");
+      if (v) v.pause();
+      doorMedia.innerHTML = "";
+      doorDialog.close();
+    });
+
+    document.getElementById("momentBtn").addEventListener("click", () => {
+      momentDialog.showModal();
+    });
+    document.getElementById("closeMomentBtn").addEventListener("click", () => {
+      momentVideo.pause();
+      momentDialog.close();
+    });
+
+    if (sessionStorage.getItem("gift_unlocked") === "1") {
+      lockScreen.style.display = "none";
+      app.style.display = "block";
+      buildDots();
+      renderCard();
+    }
+  </script>
+</body>
+</html>
